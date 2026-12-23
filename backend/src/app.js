@@ -1,0 +1,14 @@
+import express from 'express';
+import cors from 'cors';
+import authRoutes from './routes/auth.js';
+import readingRoutes from './routes/readings.js';
+import reportRoutes from './routes/reports.js';
+import { requireAuth } from './middleware/auth.js';
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use('/api/auth', authRoutes);
+app.use('/api/readings', requireAuth, readingRoutes);
+app.use('/api/reports', requireAuth, reportRoutes);
+app.use((error, req, res, next) => { console.error(error); res.status(500).json({ error: 'Something went wrong. Please try again.' }); });
+export default app;
