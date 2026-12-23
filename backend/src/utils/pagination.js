@@ -1,8 +1,15 @@
 export function paginationOptions({ page, limit } = {}) {
-  const pageValue = page === undefined ? 1 : Number.parseInt(page, 10);
-  const limitValue = limit === undefined ? 20 : Number.parseInt(limit, 10);
+  const parse = (value, fallback) => {
+    if (value === undefined) return fallback;
+    const text = String(value);
+    if (!/^\d+$/.test(text)) return fallback;
+    const parsed = Number(text);
+    return Number.isSafeInteger(parsed) ? parsed : fallback;
+  };
+  const limitValue = parse(limit, 20);
+  const pageValue = parse(page, 1);
   return {
-    page: Number.isInteger(pageValue) ? Math.max(1, pageValue) : 1,
-    limit: Number.isInteger(limitValue) ? Math.min(100, Math.max(1, limitValue)) : 20
+    page: Math.max(1, pageValue),
+    limit: Math.min(100, Math.max(1, limitValue))
   };
 }
