@@ -1,5 +1,7 @@
 import { pool } from '../config/db.js';
 import { SLOT_LABELS, validateReading } from '../utils/validation.js';
+import { invalidateUserReports } from '../config/redis.js';
+import { paginationOptions } from '../utils/pagination.js';
 const projection = 'id, reading_date AS date, slot, value_mg_dl AS value, created_at, updated_at';
 export async function listReadings(req, res, next) {
   try {
@@ -8,14 +10,13 @@ export async function listReadings(req, res, next) {
     let where = 'user_id=$1';
     if (date) { params.push(date); where += ` AND reading_date=$${params.length}::date`; }
     if (page === undefined && limit === undefined) {
-      const { rows } = await pool.query(`SELECT ${projection} FROM readings WHERE ${where} ORDER BY reading_date DESC,slot`, params);
+      const { rows } = await pool.query(`SELECT ${projection} FROM readings WHERE ${where} ORDER BY reading_date DESC,slot ASC`, params);
       return res.json(rows);
     }
-    const safePage = Math.max(1, Number.parseInt(page || '1', 10) || 1);
-    const safeLimit = Math.min(100, Math.max(1, Number.parseInt(limit || '20', 10) || 20));
+    const { page: safePage, limit: safeLimit } = paginationOptions({ page, limit });
     const count = await pool.query(`SELECT COUNT(*)::int AS total FROM readings WHERE ${where}`, params);
-    const { rows } = await pool.query(`SELECT ${projection} FROM readings WHERE ${where} ORDER BY reading_date DESC,slot LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, [...params, safeLimit, (safePage - 1) * safeLimit]);
-    return res.json({ data: rows, pagination: { page: safePage, limit: safeLimit, total: count.rows[0].total, pages: Math.ceil(count.rows[0].total / safeLimit) } });
+    const { rows } = await pool.query(`SELECT ${projection} FROM readings WHERE ${where} ORDER BY reading_date DESC,slot ASC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, [...params, safeLimit, (safePage - 1) * safeLimit]);
+    return res.json({ data: rows, pagination: { page: safePage, limit: safeLimit, total: count.rows[0].total, totalPages: Math.ceil(count.rows[0].total / safeLimit) } });
   } catch (error) { next(error); }
 }
 async function save(req, res, next, updating = false) {
@@ -41,6 +42,7 @@ async function save(req, res, next, updating = false) {
     const params = updating ? [date, slot, Number(value), req.params.id, req.user.id] : [date, slot, Number(value), req.user.id];
     const { rows } = await client.query(sql, params);
     await client.query('COMMIT');
+    await invalidateUserReports(req.user.id);
     return res.status(updating ? 200 : 201).json(rows[0]);
   } catch (error) {
     await client.query('ROLLBACK');
@@ -51,6 +53,6 @@ async function save(req, res, next, updating = false) {
 export const createReading = (req, res, next) => save(req, res, next);
 export const updateReading = (req, res, next) => save(req, res, next, true);
 export async function deleteReading(req, res, next) {
-  try { const result = await pool.query('DELETE FROM readings WHERE id=$1 AND user_id=$2', [req.params.id, req.user.id]); if (!result.rowCount) return res.status(404).json({ error: 'Reading not found.' }); return res.status(204).end(); }
+  try { const result = await pool.query('DELETE FROM readings WHERE id=$1 AND user_id=$2', [req.params.id, req.user.id]); if (!result.rowCount) return res.status(404).json({ error: 'Reading not found.' }); await invalidateUserReports(req.user.id); return res.status(204).end(); }
   catch (error) { next(error); }
 }

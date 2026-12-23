@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "worker": "node src/jobs/reminderJob.js",
+    "reminder:run": "node src/jobs/runReminder.js",
+    "seed": "node src/db/seed.js",
     "test": "vitest run"
   },
   "dependencies": {
@@ -13,6 +16,8 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "bullmq": "^5.34.10",
+    "ioredis": "^5.4.2",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.1"
   },

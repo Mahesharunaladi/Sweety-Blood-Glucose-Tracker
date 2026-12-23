@@ -7,6 +7,8 @@ export const api={
   register:body=>request('/auth/register',{method:'POST',body:JSON.stringify(body)}),
   readings:date=>request(`/readings?date=${date}`),
   report:date=>request(`/reports?date=${date}`),
+  doctorPatients:()=>request('/doctor/patients'),
+  doctorReport:(patientId,date)=>request(`/doctor/patients/${patientId}/reports?date=${date}`),
   create:body=>request('/readings',{method:'POST',body:JSON.stringify(body)}),
   update:(id,body)=>request(`/readings/${id}`,{method:'PUT',body:JSON.stringify(body)}),
   remove:id=>request(`/readings/${id}`,{method:'DELETE'})

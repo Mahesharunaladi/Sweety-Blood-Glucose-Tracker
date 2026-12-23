@@ -1,0 +1,18 @@
+import {useEffect,useMemo,useState} from 'react';
+import {UserRound,Users} from 'lucide-react';
+import TopBar from './TopBar.jsx';
+import ReportTabs from './ReportTabs.jsx';
+import BentoReports from './BentoReports.jsx';
+import ValidationBanner from './ValidationBanner.jsx';
+import {api} from '../services/api.js';
+import {localDate} from '../utils/date.js';
+
+export default function DoctorView({user,onLogout}){
+  const [patients,setPatients]=useState([]),[patientId,setPatientId]=useState(''),[date,setDate]=useState(localDate),[report,setReport]=useState(null),[active,setActive]=useState('daily'),[loading,setLoading]=useState(false),[error,setError]=useState('');
+  const patient=useMemo(()=>patients.find(item=>String(item.id)===String(patientId)),[patients,patientId]);
+  useEffect(()=>{api.doctorPatients().then(list=>{setPatients(list);if(list.length)setPatientId(String(list[0].id));}).catch(e=>setError(e.message));},[]);
+  useEffect(()=>{if(!patientId)return;let cancelled=false;setLoading(true);setError('');api.doctorReport(patientId,date).then(data=>{if(!cancelled)setReport(data);}).catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setLoading(false);});return()=>{cancelled=true;};},[patientId,date]);
+  const dailyCount=report?.daily?.count||0;
+  const range=active==='daily'?new Date(`${date}T12:00:00`).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}):active==='monthToDate'?`1 ${new Date(`${date}T12:00:00`).toLocaleDateString('en',{month:'short'})} – ${new Date(`${date}T12:00:00`).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'})}`:(()=>{const d=new Date(`${date}T12:00:00`);d.setDate(0);return `1 ${d.toLocaleDateString('en',{month:'short'})} – ${d.toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'})}`;})();
+  return <main className="dashboard doctor-dashboard"><TopBar date={date} onDateChange={setDate} count={dailyCount} user={user} onLogout={onLogout}/><div className="dashboard-content"><section className="welcome-row"><div><div className="eyebrow"><span className="live-dot"/> CLINICAL OVERVIEW</div><h1>Care, with <span>context.</span></h1><p>Review glucose patterns for patients assigned to you.</p></div><div className="doctor-tag"><Users size={15}/> DOCTOR VIEW</div></section><section className="patient-picker card"><div className="patient-picker-icon"><UserRound size={19}/></div><div className="patient-picker-copy"><span>ASSIGNED PATIENT</span><strong>{patient?.name||'Choose a patient'}</strong></div><label><span className="sr-only">Select assigned patient</span><select aria-label="Select assigned patient" value={patientId} onChange={e=>setPatientId(e.target.value)}><option value="" disabled>Select patient</option>{patients.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label></section>{error&&<ValidationBanner message={error}/>}<section className="reports-section doctor-reports"><div className="section-heading"><div><h2>Patient reports</h2><span>{patient?`${patient.name} · ${range}`:'No assigned patients found'}</span></div><ReportTabs active={active} onChange={setActive}/></div>{loading?<div className="loading card">Loading patient report…</div>:patient?<BentoReports report={report} active={active} date={date} readOnly/>:<div className="empty-report card"><div className="empty-icon"><Users size={24}/></div><h3>No patients assigned yet</h3><p>Assigned patient records will appear here.</p></div>}</section><footer className="dashboard-footer"><span>SWEETY CLINIC</span><span>Patient data is read-only in this view.</span></footer></div></main>;
+}

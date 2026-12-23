@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(120) NOT NULL,
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'patient',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -37,3 +38,18 @@ UPDATE readings SET slot = CASE slot
   ELSE slot END;
 ALTER TABLE readings ADD CONSTRAINT readings_slot_check
   CHECK (slot IN ('Morning (fasting)', 'After breakfast', 'After lunch', 'After dinner'));
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'patient';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='users_role_check') THEN
+    ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('patient', 'doctor'));
+  END IF;
+END $$;
+CREATE TABLE IF NOT EXISTS doctor_patients (
+  doctor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  patient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (doctor_id, patient_id),
+  CHECK (doctor_id <> patient_id)
+);
+CREATE INDEX IF NOT EXISTS doctor_patients_patient_idx ON doctor_patients(patient_id);
