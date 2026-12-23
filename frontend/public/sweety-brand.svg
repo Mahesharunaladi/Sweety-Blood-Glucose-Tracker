@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
+  <title id="title">Sweety — Blood Glucose Tracker</title>
+  <desc id="description">A coral flame shaped like an S above the Sweety wordmark and blood glucose tracker subtitle.</desc>
+  <defs><linearGradient id="coral" x1="350" y1="270" x2="645" y2="620" gradientUnits="userSpaceOnUse"><stop stop-color="#F43F68"/><stop offset=".58" stop-color="#F23B62"/><stop offset="1" stop-color="#E9365B"/></linearGradient></defs>
+  <g transform="translate(352 266)">
+    <path d="M160 0c-14 35-35 60-55 88-27 37-35 64-18 88 16 23 48 31 83 43 40 14 79 31 105 62 23 27 34 60 31 96 27-34 37-74 28-117-10-49-40-90-76-135C219 80 179 35 160 0Z" fill="url(#coral)"/>
+    <path d="M68 138c-20 31-32 62-29 96 4 52 46 94 101 107 39 9 75-8 89-37 13-27 1-49-22-65-23-16-54-23-82-35-31-14-50-34-57-66Z" fill="url(#coral)"/>
+    <path d="M68 138c7 34 26 54 56 69 28 14 59 21 87 36 31 17 49 40 63 72 8-28 0-51-16-72-20-26-47-42-79-55-34-14-68-22-91-39-9-7-16-14-20-22Z" fill="#100E13"/>
+  </g>
+  <text x="512" y="747" text-anchor="middle" fill="#F8F7F8" font-family="Inter, Arial, sans-serif" font-size="132" font-weight="700" letter-spacing="-5">Sweety</text>
+  <text x="512" y="817" text-anchor="middle" fill="#A1A1AA" font-family="JetBrains Mono, ui-monospace, monospace" font-size="22" letter-spacing="1.1">BLOOD GLUCOSE TRACKER</text>
+  <circle cx="444" cy="863" r="7" fill="#F43F68"/><circle cx="489" cy="863" r="7" fill="#F6A927"/><circle cx="534" cy="863" r="7" fill="#16B98B"/><circle cx="579" cy="863" r="7" fill="#20B4D2"/>
+</svg>
