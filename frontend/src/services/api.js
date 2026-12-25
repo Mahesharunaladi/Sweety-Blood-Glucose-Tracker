@@ -9,6 +9,8 @@ export const api={
   report:date=>request(`/reports?date=${date}`),
   doctorPatients:()=>request('/doctor/patients'),
   doctorReport:(patientId,date)=>request(`/doctor/patients/${patientId}/reports?date=${date}`),
+  patientDoctors:()=>request('/doctor/my-doctors'),
+  connectDoctor:email=>request('/doctor/connect',{method:'POST',body:JSON.stringify({email})}),
   create:body=>request('/readings',{method:'POST',body:JSON.stringify(body)}),
   update:(id,body)=>request(`/readings/${id}`,{method:'PUT',body:JSON.stringify(body)}),
   remove:id=>request(`/readings/${id}`,{method:'DELETE'})

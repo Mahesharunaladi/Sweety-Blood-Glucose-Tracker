@@ -35,14 +35,9 @@ docker compose up --build
 docker compose exec backend npm run seed
 ```
 
-Open `http://localhost:5173`. Compose starts PostgreSQL and Redis with persistent volumes, waits for both health checks, then starts the API and reminder worker. Seed the demo doctor and assigned patients after the services are healthy. To stop the stack, run `docker compose down`; use `docker compose down -v` only when you intend to delete the PostgreSQL and Redis volumes.
+Open `http://localhost:5173`. Compose starts PostgreSQL and Redis with persistent volumes, waits for both health checks, then starts the API and reminder worker. To initialize or upgrade the schema manually, run `docker compose exec backend npm run seed`; this creates no accounts. To stop the stack, run `docker compose down`; use `docker compose down -v` only when you intend to delete the PostgreSQL and Redis volumes.
 
-Demo accounts created by `npm run seed`:
-
-- Doctor: `doctor@sweety.local` / `SweetyDoctor2026!`
-- Patients: `ava@sweety.local` and `noah@sweety.local` / `SweetyPatient2026!`
-
-These are local demo credentials. Change them before using a deployed environment.
+There are no demo accounts. Patients create an account at `/register`. Doctors create their own account at `/doctor/register` and sign in at `/doctor/login`. Doctors can browse registered patient names; report data stays private until the patient connects to that doctor by email in the **Your care team** section. The schema initialization command does not create or delete accounts.
 
 ## API
 
@@ -55,6 +50,7 @@ These are local demo credentials. Change them before using a deployed environmen
 - `GET /api/reports?date=YYYY-MM-DD` — daily, month-to-date, and previous-month aggregates
 - `GET /api/doctor/patients` — doctor-only list of assigned patients
 - `GET /api/doctor/patients/:patientId/reports?date=YYYY-MM-DD` — doctor-only report for an assigned patient
+- `GET /api/doctor/my-doctors` and `POST /api/doctor/connect` — patient-only doctor connection management (`{ "email": "doctor@example.com" }`)
 
 All reading and report endpoints require `Authorization: Bearer <token>`. Readings are scoped to the logged-in user. A database constraint enforces one slot per user/date and application validation enforces the four-reading daily limit. `GET /api/readings` returns an array by default; with `page` or `limit`, it returns `{ data, pagination: { page, limit, total, totalPages } }`. Reports include `label`, `startDate`, `endDate`, `count`, `highest`, `lowest`, `average`, `readings`, and month trend points. Report results cache in Redis for five minutes and are invalidated after a reading changes. If Redis is unavailable, the API logs a warning and reads fresh data from PostgreSQL.
 
